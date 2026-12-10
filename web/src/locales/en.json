@@ -615,7 +615,16 @@
       "disconnectTitle": "Disconnect from Pikro Cloud?",
       "disconnectBody": "This removes the sync script and the unsold Cloud vouchers from the router. Customers can no longer buy online on this hotspot. Vouchers already sold keep working.",
       "failed": "Something went wrong. Try again.",
-      "disconnectNotNotified": "Disconnected on the router, but Pikro Cloud couldn't be reached to stop selling its vouchers. Cloud will stop on its own once it notices the router no longer syncs."
+      "disconnectNotNotified": "Disconnected on the router, but Pikro Cloud couldn't be reached to stop selling its vouchers. Cloud will stop on its own once it notices the router no longer syncs.",
+      "steps": {
+        "clock": "Turn on automatic time",
+        "register": "Register with Pikro Cloud",
+        "downloads": "Check the router allows downloads",
+        "certificate": "Install the security certificate",
+        "script": "Install the sync script",
+        "buyButton": "Add the buy button to the login page",
+        "firstSync": "First sync with Pikro Cloud"
+      }
     },
     "setup": {
       "checking": "Checking router configuration…",

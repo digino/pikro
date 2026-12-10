@@ -615,7 +615,16 @@
       "disconnectTitle": "Déconnecter de Pikro Cloud ?",
       "disconnectBody": "Cela retire le script de synchronisation et les tickets Cloud non vendus du routeur. Les clients ne peuvent plus acheter en ligne sur ce hotspot. Les tickets déjà vendus continuent de fonctionner.",
       "failed": "Une erreur est survenue. Réessayez.",
-      "disconnectNotNotified": "Déconnecté sur le routeur, mais Pikro Cloud n'a pas pu être joint pour arrêter la vente de ses tickets. Cloud arrêtera de lui-même dès qu'il verra que le routeur ne se synchronise plus."
+      "disconnectNotNotified": "Déconnecté sur le routeur, mais Pikro Cloud n'a pas pu être joint pour arrêter la vente de ses tickets. Cloud arrêtera de lui-même dès qu'il verra que le routeur ne se synchronise plus.",
+      "steps": {
+        "clock": "Activer l'heure automatique",
+        "register": "Enregistrer le routeur sur Pikro Cloud",
+        "downloads": "Vérifier que le routeur autorise les téléchargements",
+        "certificate": "Installer le certificat de sécurité",
+        "script": "Installer le script de synchronisation",
+        "buyButton": "Ajouter le bouton d'achat à la page de connexion",
+        "firstSync": "Première synchronisation avec Pikro Cloud"
+      }
     },
     "setup": {
       "checking": "Vérification de la configuration du routeur…",
