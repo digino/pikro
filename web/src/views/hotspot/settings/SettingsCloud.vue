@@ -128,7 +128,7 @@
             <CheckIcon v-else-if="s.ok" class="size-5 shrink-0 stroke-[2.75] text-online" aria-hidden="true" />
             <XMarkIcon v-else class="size-5 shrink-0 stroke-[2.75] text-danger-text" aria-hidden="true" />
             <span>
-              {{ s.name }}
+              {{ stepName(s.name) }}
               <span v-if="s.skipped" class="text-text-muted">({{ t('settings.cloud.alreadyDone') }})</span>
               <span v-if="s.warning" class="block text-amber">{{ s.warning }}</span>
               <span v-if="s.error" class="block text-danger-text">{{ s.error }}</span>
@@ -218,6 +218,17 @@ const emit = defineEmits<{ openLoginPage: [] }>()
 const { t, locale } = useI18n()
 const store = useRoutersStore()
 
+// Pikro's backend names the Cloud steps in English; this is each one's translation key.
+const stepKeys: Record<string, string> = {
+  'Turn on automatic time': 'clock',
+  'Register with Pikro Cloud': 'register',
+  'Check the router allows downloads': 'downloads',
+  'Install the security certificate': 'certificate',
+  'Install the sync script': 'script',
+  'Add the buy button to the login page': 'buyButton',
+  'First sync with Pikro Cloud': 'firstSync',
+}
+const stepName = (name: string) => (stepKeys[name] ? t(`settings.cloud.steps.${stepKeys[name]}`) : name)
 const errorText = (e: any, fallback: string) => e?.response?.data?.error ?? e?.message ?? fallback
 const formatDate = (iso?: string) =>
   iso ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(iso)) : ''

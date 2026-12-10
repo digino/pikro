@@ -229,8 +229,8 @@ func (c *Client) SetupHotspot(req SetupRequest) (*SetupResult, error) {
 		run(c.stepCreateDHCPServer(dhcpName, req.LANIface, poolName))
 	}
 	run(c.stepCreateHotspotProfile(profileName, gw, dnsName))
-	// Walled garden BEFORE the hotspot goes live: /ip/hotspot/walled-garden
-	run(c.stepAddWalledGarden())
+	// Let this computer through BEFORE the hotspot goes live, or Pikro locks itself out
+	run(c.stepBypassComputer(c.localIP()))
 	run(c.stepEnableHotspot(hotspotName, req.LANIface, poolName, profileName))
 	run(c.stepAddNATMasquerade(req.WANIface))
 	run(c.stepEnableDNS())
@@ -525,24 +525,32 @@ func (c *Client) stepUploadLoginPage(profileName string, pages LoginPageContent)
 	return SetupStepResult{Name: name, OK: true}
 }
 
-func (c *Client) stepAddWalledGarden() SetupStepResult {
-	name := "Allow router management (walled garden)"
+// stepBypassComputer lets the computer running Pikro through the hotspot, by
+// its MAC so a new DHCP address doesn't lock it out, and nobody else. Skipped
+// when the router has no ARP entry for it: the computer isn't on a network
+// the router serves, so the hotspot can't stop it.
+func (c *Client) stepBypassComputer(computerIP string) SetupStepResult {
+	name := "Let this computer through the hotspot"
 	conn, err := c.connect()
 	if err != nil {
 		return SetupStepResult{Name: name, Error: err.Error()}
 	}
 	defer conn.Close()
 
-	// Allow unauthenticated clients to reach the router's management ports
-	// so admins are never locked out after hotspot is enabled.
-	rules := [][]string{
-		{"/ip/hotspot/walled-garden/ip/add", "=action=accept", "=dst-port=8728", "=protocol=tcp", "=comment=pikro-api"},
-		{"/ip/hotspot/walled-garden/ip/add", "=action=accept", "=dst-port=8291", "=protocol=tcp", "=comment=pikro-winbox"},
+	arp, err := conn.RunArgs([]string{"/ip/arp/print", "?address=" + computerIP})
+	if err != nil {
+		return SetupStepResult{Name: name, Error: err.Error()}
 	}
-	for _, args := range rules {
-		if _, err = conn.RunArgs(args); err != nil && !isAlreadyExists(err) {
-			return SetupStepResult{Name: name, Error: err.Error()}
-		}
+	if len(arp.Re) == 0 || arp.Re[0].Map["mac-address"] == "" {
+		return SetupStepResult{Name: name, OK: true, Skipped: true}
+	}
+	mac := arp.Re[0].Map["mac-address"]
+	_, err = conn.RunArgs([]string{"/ip/hotspot/ip-binding/add", "=mac-address=" + mac, "=type=bypassed", "=comment=pikro-pc"})
+	if isAlreadyExists(err) {
+		return SetupStepResult{Name: name, OK: true, Skipped: true}
+	}
+	if err != nil {
+		return SetupStepResult{Name: name, Error: err.Error()}
 	}
 	return SetupStepResult{Name: name, OK: true}
 }
@@ -624,7 +632,7 @@ func (c *Client) TeardownHotspot() (*TeardownResult, error) {
 	steps = append(steps, c.teardownRemove("/ip/hotspot", "name", "hotspot1", "Remove hotspot server"))
 	steps = append(steps, c.teardownRemove("/ip/hotspot/profile", "name", "pikro-profile", "Remove hotspot profile"))
 	steps = append(steps, c.teardownRemoveNAT("Remove NAT masquerade rule"))
-	steps = append(steps, c.teardownRemoveWalledGarden("Remove walled garden rules"))
+	steps = append(steps, c.teardownRemoveBypass("Remove this computer's hotspot bypass"))
 
 	return &TeardownResult{Steps: steps}, nil
 }
@@ -665,20 +673,21 @@ func (c *Client) teardownRemoveNAT(label string) SetupStepResult {
 	return SetupStepResult{Name: label, OK: true}
 }
 
-func (c *Client) teardownRemoveWalledGarden(label string) SetupStepResult {
+func (c *Client) teardownRemoveBypass(label string) SetupStepResult {
 	conn, err := c.connect()
 	if err != nil {
 		return SetupStepResult{Name: label, Error: err.Error()}
 	}
 	defer conn.Close()
 
-	for _, comment := range []string{"pikro-api", "pikro-winbox"} {
-		reply, err := conn.RunArgs([]string{"/ip/hotspot/walled-garden/ip/print", "?comment=" + comment})
-		if err != nil || len(reply.Re) == 0 {
-			continue
+	reply, err := conn.RunArgs([]string{"/ip/hotspot/ip-binding/print", "?comment=pikro-pc"})
+	if err != nil {
+		return SetupStepResult{Name: label, Error: err.Error()}
+	}
+	for _, s := range reply.Re {
+		if _, err = conn.RunArgs([]string{"/ip/hotspot/ip-binding/remove", "=.id=" + s.Map[".id"]}); err != nil {
+			return SetupStepResult{Name: label, Error: err.Error()}
 		}
-		id := reply.Re[0].Map[".id"]
-		conn.RunArgs([]string{"/ip/hotspot/walled-garden/ip/remove", "=.id=" + id})
 	}
 	return SetupStepResult{Name: label, OK: true}
 }
