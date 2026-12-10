@@ -3,6 +3,7 @@ package router
 import (
 	"crypto/tls"
 	"fmt"
+	"net"
 	"net/netip"
 	"regexp"
 	"strconv"
@@ -39,6 +40,17 @@ func (c *Client) connect() (*ros.Client, error) {
 		return ros.DialTLSTimeout(addr, c.username, c.password, cfg, timeout)
 	}
 	return ros.DialTimeout(addr, c.username, c.password, timeout)
+}
+
+// localIP is this computer's address on the route to the router, as the
+// router sees it when nothing is in between.
+func (c *Client) localIP() string {
+	conn, err := net.DialTimeout("tcp", c.address(), 10*time.Second)
+	if err != nil {
+		return ""
+	}
+	defer conn.Close()
+	return conn.LocalAddr().(*net.TCPAddr).IP.String()
 }
 
 // Ping tests reachability by fetching /system/identity.

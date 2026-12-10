@@ -728,7 +728,7 @@
         "server": "Serveur hotspot",
         "serverProfile": "Profil de serveur hotspot",
         "nat": "Règle de masquerade NAT",
-        "walledGarden": "Règles du walled garden",
+        "bypass": "Le passage libre de cet ordinateur",
         "kept": "L'adresse IP, le serveur DHCP, le pool d'adresses et les paramètres DNS sont conservés.",
         "cancel": "Annuler",
         "confirm": "Réinitialiser la configuration",
