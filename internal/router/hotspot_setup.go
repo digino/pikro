@@ -236,7 +236,7 @@ func (c *Client) SetupHotspot(req SetupRequest) (*SetupResult, error) {
 	run(c.stepEnableDNS())
 	cleanupInterval := req.CleanupInterval
 	if cleanupInterval == "" {
-		cleanupInterval = "1h"
+		cleanupInterval = defaultCleanupInterval
 	}
 	run(c.stepInstallCleanupScheduler(cleanupInterval))
 	// Upload the custom login page last: the hotspot/ directory only exists
@@ -501,6 +501,9 @@ func (c *Client) stepCreateHotspotProfile(profileName, gateway, dnsName string) 
 	}
 	return SetupStepResult{Name: name, OK: true}
 }
+
+// defaultCleanupInterval is how often the cleanup runs unless chosen.
+const defaultCleanupInterval = "1h"
 
 // stepInstallCleanupScheduler installs the cleanup scheduler at the given
 // interval. Surfaces real failures (e.g. RouterOS 7.17+ device-mode blocking
