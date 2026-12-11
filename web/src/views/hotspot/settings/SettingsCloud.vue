@@ -227,6 +227,7 @@ const stepKeys: Record<string, string> = {
   'Install the sync script': 'script',
   'Add the buy button to the login page': 'buyButton',
   'First sync with Pikro Cloud': 'firstSync',
+  'Turn on the cleanup of used tickets': 'cleanup',
 }
 const stepName = (name: string) => (stepKeys[name] ? t(`settings.cloud.steps.${stepKeys[name]}`) : name)
 const errorText = (e: any, fallback: string) => e?.response?.data?.error ?? e?.message ?? fallback

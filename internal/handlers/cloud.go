@@ -222,7 +222,7 @@ func PostRouterCloud(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-	reg := cloud.Registration{OwnerPhone: body.OwnerPhone, Name: settings.HotspotName}
+	reg := cloud.Registration{OwnerPhone: body.OwnerPhone, Name: settings.HotspotName, LoginMode: settings.LoginPage.Mode()}
 	for _, o := range options {
 		if !slices.Contains(body.Profiles, o.Profile) {
 			continue
@@ -295,6 +295,10 @@ func PostRouterCloud(w http.ResponseWriter, r *http.Request) {
 		done(0, registered.RouterID)
 		return
 	}
+	// Tickets used up or past their date stay on the router until Pikro's
+	// cleanup removes them; Cloud's tickets too. Its failure doesn't stop
+	// the connect: the tickets still sell.
+	step(client.CloudCleanup())
 	first, vouchers := client.CloudFirstSync()
 	step(first)
 	done(vouchers, registered.RouterID)

@@ -623,7 +623,8 @@
         "certificate": "Install the security certificate",
         "script": "Install the sync script",
         "buyButton": "Add the buy button to the login page",
-        "firstSync": "First sync with Pikro Cloud"
+        "firstSync": "First sync with Pikro Cloud",
+        "cleanup": "Turn on the cleanup of used tickets"
       }
     },
     "setup": {
