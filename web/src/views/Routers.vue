@@ -170,7 +170,7 @@
             <dt class="eyebrow self-center">{{ t('routers.hotspotName') }}</dt>
             <dd class="m-0 truncate">{{ r.hotspotSettings?.hotspotName || '—' }}</dd>
             <dt class="eyebrow self-center">{{ t('routers.currency') }}</dt>
-            <dd class="m-0">{{ r.hotspotSettings?.currency || '—' }}</dd>
+            <dd class="m-0">{{ currencySymbol(r.hotspotSettings?.currency ?? '') || '—' }}</dd>
             <dt class="eyebrow self-center">{{ t('routers.mac') }}</dt>
             <dd class="m-0 font-mono">{{ r.mac || '—' }}</dd>
           </dl>
@@ -250,6 +250,7 @@ import { scanErrorMessage } from "@/utils/errors";
 import AddRouterDialog from "@/components/AddRouterDialog.vue";
 import EditRouterDialog from "@/components/EditRouterDialog.vue";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 
 const { t } = useI18n();
 const store = useRoutersStore();
@@ -314,7 +315,7 @@ function savedRouter(d: DiscoveredDevice): RouterProfile | undefined {
 
 function hotspotLine(r: RouterProfile): string {
   const h = r.hotspotSettings;
-  return [h?.hotspotName, h?.currency].filter(Boolean).join(" · ");
+  return [h?.hotspotName, h?.currency && currencySymbol(h.currency)].filter(Boolean).join(" · ");
 }
 
 function openAdd(d: Partial<DiscoveredDevice>) {

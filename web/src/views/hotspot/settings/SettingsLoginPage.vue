@@ -340,6 +340,7 @@ import {
 } from "@/api";
 import AppDialog from "@/components/AppDialog.vue";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 import {
   renderGuestPages,
   previewHtml,
@@ -415,7 +416,7 @@ const priceList = computed(() =>
     .sort(([, a], [, b]) => Number(a.price) - Number(b.price))
     .map(([name, m]) => ({
       name,
-      price: `${m.price} ${props.settings.currency}`.trim(),
+      price: `${m.price} ${currencySymbol(props.settings.currency)}`.trim(),
     })),
 );
 

@@ -68,6 +68,7 @@ import { PrinterIcon } from "@heroicons/vue/24/outline";
 import AppDialog from "@/components/AppDialog.vue";
 import { VOUCHER_TEMPLATES, getVoucherTemplate, type VoucherTemplate } from "@/utils/voucherTemplates";
 import { printVouchers, type VoucherEntry, type PrintVouchersOptions } from "@/utils/vouchers";
+import { currencySymbol } from "@/utils/currencies";
 
 const props = defineProps<{
   open: boolean;
@@ -112,7 +113,7 @@ async function renderPreview() {
         password: e.password,
         profile: e.profile ?? "",
         timeLimit: e.timeLimit ?? "",
-        price: meta?.price ? `${meta.price}${props.currency ? " " + props.currency : ""}` : `500${props.currency ? " " + props.currency : ""}`,
+        price: meta?.price ? `${meta.price}${props.currency ? " " + currencySymbol(props.currency) : ""}` : `500${props.currency ? " " + currencySymbol(props.currency) : ""}`,
       };
     });
     previewHtml.value = await getVoucherTemplate(template.value).render(items, {

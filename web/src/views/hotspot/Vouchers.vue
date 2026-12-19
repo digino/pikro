@@ -422,6 +422,7 @@ import { hotspotLoginUrl, printVouchers, toVoucherItems, type VoucherEntry } fro
 import { VOUCHER_TEMPLATES, getVoucherTemplate, type VoucherTemplate } from "@/utils/voucherTemplates";
 import { normalizeShorthand, shorthandToSeconds, uptimeForRouter } from "@/utils/duration";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 
 const store = useRoutersStore();
 const route = useRoute();
@@ -586,7 +587,7 @@ const canGenerate = computed(
 
 function formatMoney(amount: number): string {
   const currency = hotspotSettings.value.currency;
-  return `${new Intl.NumberFormat(locale.value).format(amount)}${currency ? " " + currency : ""}`;
+  return `${new Intl.NumberFormat(locale.value).format(amount)}${currency ? " " + currencySymbol(currency) : ""}`;
 }
 
 function priceLabel(profile: string): string {
