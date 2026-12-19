@@ -97,7 +97,7 @@
               </CheckboxRoot>
               <span class="text-sm flex-1">{{ p.profile }}</span>
               <span class="text-sm font-semibold">
-                {{ p.price ? `${p.price} ${routerCloud.currency}` : t('settings.cloud.noPrice') }}
+                {{ p.price ? `${p.price} ${currencySymbol(routerCloud.currency)}` : t('settings.cloud.noPrice') }}
               </span>
             </label>
             <p class="m-0 text-xs text-text-muted">{{ t('settings.cloud.plansHint') }}</p>
@@ -209,6 +209,7 @@ import {
 import AppDialog from '@/components/AppDialog.vue'
 import { qrSvg } from '@/utils/voucherTemplates/qr'
 import { printHtml } from '@/utils/vouchers'
+import { currencySymbol } from '@/utils/currencies'
 import { cloudCardHtml } from '@/utils/cloudCard'
 import { getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import examples from 'libphonenumber-js/mobile/examples'
