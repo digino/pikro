@@ -1,6 +1,7 @@
 import { hotspotPreflight, type ProfileMeta } from "@/api";
 import { getVoucherTemplate, type VoucherTemplate, type VoucherItem } from "./voucherTemplates";
 import { normalizeDnsName } from "./dnsName";
+import { currencySymbol } from "./currencies";
 
 /**
  * Login page URL for ticket QR codes, read from the router: its hotspot
@@ -40,7 +41,7 @@ export function toVoucherItems(
   const { showPrice, currency, profileMetas } = opts;
   return entries.map((r) => {
     const meta = profileMetas[r.profile || "default"];
-    const price = showPrice && meta?.price ? `${meta.price}${currency ? " " + currency : ""}` : "";
+    const price = showPrice && meta?.price ? `${meta.price}${currency ? " " + currencySymbol(currency) : ""}` : "";
     return {
       name: r.name,
       password: r.password,

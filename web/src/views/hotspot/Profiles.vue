@@ -178,7 +178,7 @@
                   v-if="currency"
                   class="inline-flex items-center px-3 border-2 border-ink rounded-control bg-primary text-primary-fg text-[13px] font-bold"
                 >
-                  {{ currency }}
+                  {{ currencySymbol(currency) }}
                 </span>
               </span>
               <span v-if="priceError" class="text-xs text-red">{{ priceError }}</span>
@@ -337,6 +337,7 @@ import {
 } from "@/api";
 import { friendlyError } from "@/utils/errors";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 import NoRouterSelected from "@/components/NoRouterSelected.vue";
 import AppDialog from "@/components/AppDialog.vue";
 import AppSelect from "@/components/AppSelect.vue";
@@ -584,7 +585,7 @@ const cards = computed(() =>
       editing: isEditing,
       kind: system ? t("profiles.kindSystem") : free ? t("profiles.kindFree") : t("profiles.kindForSale"),
       price: price
-        ? `${new Intl.NumberFormat(locale.value).format(price)}${currency.value ? " " + currency.value : ""}`
+        ? `${new Intl.NumberFormat(locale.value).format(price)}${currency.value ? " " + currencySymbol(currency.value) : ""}`
         : system ? t("profiles.noPrice") : t("profiles.free"),
       validity: validityToShorthand(meta?.validity ?? "") || (system ? t("profiles.routerDefault") : t("profiles.unlimited")),
       speed: up || down ? t("profiles.speedValue", { down: down || "—", up: up || "—" }) : t("profiles.noLimit"),

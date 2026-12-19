@@ -88,7 +88,7 @@
         <div class="card bg-primary text-primary-fg px-5 py-4.5 flex flex-col gap-2">
           <span class="eyebrow text-primary-fg">{{ t('reports.revenue') }}</span>
           <span class="type-display text-4xl leading-none">
-            {{ fmtNumber(current.revenue) }} <span class="text-base">{{ currency }}</span>
+            {{ fmtNumber(current.revenue) }} <span class="text-base">{{ currencyLabel }}</span>
           </span>
           <span v-if="revenueDelta !== null" class="chip self-start bg-primary-fg text-primary border-primary-fg">
             {{ t('reports.vsPrev', { delta: fmtDelta(revenueDelta), period: prevLabel }) }}
@@ -169,7 +169,7 @@
           >
             <div class="flex items-baseline justify-between gap-2.5">
               <span class="chip" :class="p.chip">{{ p.name }}</span>
-              <span class="type-display text-lg">{{ fmtNumber(p.revenue) }} {{ currency }}</span>
+              <span class="type-display text-lg">{{ fmtNumber(p.revenue) }} {{ currencyLabel }}</span>
             </div>
             <div class="flex items-center gap-2.5">
               <div class="flex-1 h-2.5 rounded-full border-2 border-ink overflow-hidden">
@@ -201,14 +201,14 @@
                 <td class="px-4 py-3 font-semibold">{{ r.label }}</td>
                 <td class="px-4 py-3 text-right font-mono">{{ fmtNumber(r.generated) }}</td>
                 <td class="px-4 py-3 text-right font-mono">{{ fmtNumber(r.activated) }}</td>
-                <td class="px-4 py-3 text-right font-mono font-semibold">{{ fmtNumber(r.revenue) }} {{ currency }}</td>
+                <td class="px-4 py-3 text-right font-mono font-semibold">{{ fmtNumber(r.revenue) }} {{ currencyLabel }}</td>
               </tr>
               <tr class="bg-primary text-primary-fg">
                 <td class="px-4 py-3 font-extrabold border-t-2 border-ink">{{ t('reports.total') }}</td>
                 <td class="px-4 py-3 text-right font-mono font-bold border-t-2 border-ink">{{ fmtNumber(tableTotal.generated) }}</td>
                 <td class="px-4 py-3 text-right font-mono font-bold border-t-2 border-ink">{{ fmtNumber(tableTotal.activated) }}</td>
                 <td class="px-4 py-3 text-right font-mono font-extrabold border-t-2 border-ink">
-                  {{ fmtNumber(tableTotal.revenue) }} {{ currency }}
+                  {{ fmtNumber(tableTotal.revenue) }} {{ currencyLabel }}
                 </td>
               </tr>
             </tbody>
@@ -236,6 +236,7 @@ import {
 import { friendlyError } from "@/utils/errors";
 import { downloadCsv } from "@/utils/csv";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 
 const store = useRoutersStore();
 const { t, locale } = useI18n();
@@ -255,6 +256,7 @@ const empty = (): SalesData => ({ batches: [], activations: [] });
 const ledger = ref<SalesData>(empty());
 const prevYearLedger = ref<SalesData>(empty());
 const currency = ref("");
+const currencyLabel = computed(() => currencySymbol(currency.value));
 const loading = ref(false);
 const error = ref("");
 
@@ -404,7 +406,7 @@ const buckets = computed(() => {
   const max = Math.max(1, ...perBucket.map((c) => c[0] + c[1] + c[2]));
   return perBucket.map((c, i) => ({
     index: i,
-    title: `${bucketLabel(i)}: ${c[0] + c[1] + c[2]} · ${fmtNumber(revenue[i])} ${currency.value}`,
+    title: `${bucketLabel(i)}: ${c[0] + c[1] + c[2]} · ${fmtNumber(revenue[i])} ${currencyLabel.value}`,
     // Top segment first (rendered on top), largest plan at the bottom.
     segments: [2, 1, 0]
       .filter((r) => c[r] > 0)
@@ -493,7 +495,7 @@ function exportCsv() {
       period.value === "daily" ? t("reports.colDay") : t("reports.colMonth"),
       t("reports.colGenerated"),
       t("reports.colActivated"),
-      `${t("reports.colRevenue")}${currency.value ? ` (${currency.value})` : ""}`,
+      `${t("reports.colRevenue")}${currency.value ? ` (${currencyLabel.value})` : ""}`,
     ],
     allRows.value.map((r) => [bucketLabel(r.index), r.generated, r.activated, Math.round(r.revenue)]),
   );
