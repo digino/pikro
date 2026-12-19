@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -38,6 +39,37 @@ func ValiditySecs(s string) int64 {
 		}
 	}
 	return total
+}
+
+// ValidityString is the inverse of ValiditySecs, in days, hours and minutes
+// ("7d", not "1w", like Pikro's own validity presets). "" for 0.
+func ValidityString(secs int64) string {
+	var b strings.Builder
+	for _, u := range []struct {
+		unit string
+		secs int64
+	}{{"d", 86400}, {"h", 3600}, {"m", 60}} {
+		if n := secs / u.secs; n > 0 {
+			fmt.Fprintf(&b, "%d%s", n, u.unit)
+			secs %= u.secs
+		}
+	}
+	return b.String()
+}
+
+// Mode is how the uploaded login page asks for a voucher: "code" or
+// "password"; "" with no Pikro page. Pages saved before the login-mode choice
+// only stored a design: the "voucher" design was the code-only one.
+func (lp *LoginPageSettings) Mode() string {
+	switch {
+	case lp == nil:
+		return ""
+	case lp.LoginMode != "":
+		return lp.LoginMode
+	case lp.Template != "" && lp.Template != "voucher":
+		return "password"
+	}
+	return "code"
 }
 
 type LoginPageSettings struct {

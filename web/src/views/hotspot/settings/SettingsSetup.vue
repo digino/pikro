@@ -664,7 +664,7 @@
               <TrashIcon class="size-4" /> {{ t('settings.setup.teardown.nat') }}
             </li>
             <li class="flex items-center gap-1.5 shrink-0 text-danger-text">
-              <TrashIcon class="size-4" /> {{ t('settings.setup.teardown.walledGarden') }}
+              <TrashIcon class="size-4" /> {{ t('settings.setup.teardown.bypass') }}
             </li>
           </ul>
           <p class="m-0 text-sm text-text-secondary font-medium mt-2">

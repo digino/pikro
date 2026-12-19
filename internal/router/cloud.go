@@ -259,6 +259,25 @@ func (c *Client) CloudInstall(script, cloudHost string) SetupStepResult {
 	return SetupStepResult{Name: name, OK: true}
 }
 
+// CloudCleanup makes sure Pikro's cleanup scheduler runs on the router, as
+// the hotspot setup installs it: without it, used-up and expired vouchers
+// pile up (and those valid for a time from their first login keep working).
+// One already there keeps its interval.
+func (c *Client) CloudCleanup() SetupStepResult {
+	name := "Turn on the cleanup of used tickets"
+	installed, _, err := c.CleanupSchedulerStatus()
+	if err == nil && installed {
+		return SetupStepResult{Name: name, OK: true, Skipped: true}
+	}
+	if err == nil {
+		err = c.InstallCleanupScheduler(defaultCleanupInterval)
+	}
+	if err != nil {
+		return SetupStepResult{Name: name, Error: err.Error()}
+	}
+	return SetupStepResult{Name: name, OK: true}
+}
+
 // The buy button and voucher auto-login that a connected router's login page
 // carries, between these markers so they can be replaced or removed. Works
 // with every template: a "code" page has login.code, the others

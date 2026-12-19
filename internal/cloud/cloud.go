@@ -72,6 +72,9 @@ type Registration struct {
 	Name            string `json:"name"`         // the hotspot's name, shown on the buy page
 	RouterToken     string `json:"router_token"` // from the router's sync script; "" on first setup
 	Plans           []Plan `json:"plans"`
+	// LoginMode is the login page's, "code" or "password": printed tickets
+	// follow it. "" leaves Cloud's as it is.
+	LoginMode string `json:"login_mode,omitempty"`
 }
 
 type Registered struct {
