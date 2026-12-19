@@ -292,7 +292,7 @@ func (c *Client) CloudCleanup() SetupStepResult {
 const (
 	cloudLoginStart = "<!-- pikro-cloud -->"
 	cloudLoginEnd   = "<!-- /pikro-cloud -->"
-	cloudLoginHTML  = cloudLoginStart + `<p><a id="pikro-buy" href="%s">Acheter ticket par Flooz / T-Money</a></p><script src="%s/buttons.js" async></script>` +
+	cloudLoginHTML  = cloudLoginStart + `<p><a id="pikro-buy" href="%s">Acheter avec mobile money</a></p><script src="%s/buttons.js" async></script>` +
 		`<script>!function(){var m=/[?&]voucher=([^&#]+)/.exec(location),f=document.login;` +
 		`if($(if error)1$(else)0$(endif)||!m||!f)return;m=decodeURIComponent(m[1].replace(/\+/g," "));` +
 		`f.code?f.code.value=m:f.username.value=f.password.value=m;` +
