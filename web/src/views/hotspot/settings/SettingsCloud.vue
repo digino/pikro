@@ -299,6 +299,12 @@ const routerError = ref('')
 const editing = ref(false)
 // The WiFi's country: its owner is paid, and its customers pay, with a number of this country.
 const WIFI_COUNTRY_KEY = 'pikro.cloud.wifiCountry'
+// The countries Pikro Cloud sells in.
+const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CI', 'SN']
+function lastWifiCountry(): CountryCode {
+  const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
+  return WIFI_COUNTRIES.includes(last) ? last : 'TG'
+}
 const ownerCountry = ref<CountryCode>(lastWifiCountry())
 // Typed without the country code, which comes from ownerCountry; a number
 // typed with its own +code is kept as typed.
@@ -310,12 +316,6 @@ const phoneExample = computed(() => fakeNumber(getExampleNumber(ownerCountry.val
 // so only the first group (the prefix) is kept.
 const fakeNumber = (s: string) => s.replace(/(\s.*)/, rest => rest.replace(/\d/g, '0'))
 
-// The countries Pikro Cloud sells in.
-const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CI', 'SN']
-function lastWifiCountry(): CountryCode {
-  const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
-  return WIFI_COUNTRIES.includes(last) ? last : 'TG'
-}
 const countryName = (code: string) => new Intl.DisplayNames([locale.value], { type: 'region' }).of(code) ?? code
 const countries = computed(() => WIFI_COUNTRIES.map(code => ({ code, name: countryName(code) })))
 
