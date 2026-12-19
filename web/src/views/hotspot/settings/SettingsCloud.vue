@@ -61,11 +61,9 @@
           <label class="flex flex-col gap-1">
             <span class="font-medium">{{ t('settings.cloud.ownerCountry') }}</span>
             <select v-model="ownerCountry" class="input-select" required>
-              <option v-for="c in countries.main" :key="c.code" :value="c.code">{{ c.name }}</option>
-              <optgroup :label="t('settings.cloud.allCountries')">
-                <option v-for="c in countries.other" :key="c.code" :value="c.code">{{ c.name }}</option>
-              </optgroup>
+              <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
             </select>
+            <span class="text-xs text-text-muted">{{ t('settings.cloud.ownerCountryHint') }}</span>
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-medium">{{ t('settings.cloud.ownerPhone') }}</span>
@@ -73,12 +71,21 @@
               <span class="inline-flex items-center px-3 border-2 border-ink rounded-control bg-ground font-mono text-sm">+{{ getCountryCallingCode(ownerCountry) }}</span>
               <input v-model="ownerPhone" class="input min-w-0" inputmode="tel" :placeholder="phoneExample" required />
             </span>
-            <span v-if="ownerPhone && !parsedPhone?.isValid()" class="text-xs text-danger-text">
+            <span v-if="ownerPhone && !phoneValid" class="text-xs text-danger-text">
               {{ t('settings.cloud.invalidPhone', { country: countryName(ownerCountry) }) }}
             </span>
             <span v-else-if="editing && !ownerPhone" class="text-xs text-danger-text">{{ t('settings.cloud.ownerPhoneAgain') }}</span>
             <span class="text-xs text-text-muted">{{ t('settings.cloud.ownerPhoneHint') }}</span>
           </label>
+          <label v-if="operators.length" class="flex flex-col gap-1">
+            <span class="font-medium">{{ t('settings.cloud.payoutOperator') }}</span>
+            <select v-model="payoutOperator" class="input-select" required>
+              <option v-if="!payoutOperator" value="" disabled />
+              <option v-for="o in operators" :key="o.code" :value="o.code">{{ o.name }}</option>
+            </select>
+            <span class="text-xs text-text-muted">{{ t('settings.cloud.payoutOperatorHint') }}</span>
+          </label>
+          <p v-if="operatorsError" role="alert" class="m-0 text-xs text-danger-text">{{ operatorsError }}</p>
 
           <fieldset class="m-0 p-0 border-0 flex flex-col gap-2">
             <legend class="font-medium mb-2">{{ t('settings.cloud.plans') }}</legend>
@@ -110,7 +117,7 @@
             <button
               type="submit"
               class="btn btn-primary min-h-12.5 text-[15px]"
-              :disabled="!canSetUp || connecting || !selected.length || !parsedPhone?.isValid() || !routerCloud.currency"
+              :disabled="!canSetUp || connecting || !selected.length || !phoneValid || (operators.length > 0 && !payoutOperator) || !routerCloud.currency"
             >
               <span v-if="connecting" class="spinner spinner--sm" />
               {{ connecting ? t('settings.cloud.connecting') : t('settings.cloud.connect') }}
@@ -203,15 +210,15 @@ import { PrinterIcon, CheckIcon, ExclamationTriangleIcon, XMarkIcon } from '@her
 import { useRoutersStore } from '@/stores/routers'
 import {
   getCloudSession, sendCloudCode, signInToCloud, signOutOfCloud,
-  getRouterCloud, connectRouterToCloud, addCloudBuyButton, disconnectRouterFromCloud, hotspotPreflight,
-  type CloudSession, type RouterCloud, type CloudConnectResult,
+  getRouterCloud, connectRouterToCloud, getCloudPayoutOperators, addCloudBuyButton, disconnectRouterFromCloud, hotspotPreflight,
+  type CloudSession, type RouterCloud, type CloudPayoutOperators, type CloudConnectResult,
 } from '@/api'
 import AppDialog from '@/components/AppDialog.vue'
 import { qrSvg } from '@/utils/voucherTemplates/qr'
 import { printHtml } from '@/utils/vouchers'
 import { currencySymbol } from '@/utils/currencies'
 import { cloudCardHtml } from '@/utils/cloudCard'
-import { getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
+import { getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import examples from 'libphonenumber-js/mobile/examples'
 
 const emit = defineEmits<{ openLoginPage: [] }>()
@@ -290,24 +297,45 @@ const routerCloud = ref<RouterCloud | null>(null)
 const loadingRouter = ref(false)
 const routerError = ref('')
 const editing = ref(false)
-const ownerCountry = ref<CountryCode>('TG')
+// The WiFi's country: its owner is paid, and its customers pay, with a number of this country.
+const WIFI_COUNTRY_KEY = 'pikro.cloud.wifiCountry'
+const ownerCountry = ref<CountryCode>(lastWifiCountry())
 // Typed without the country code, which comes from ownerCountry; a number
 // typed with its own +code is kept as typed.
 const ownerPhone = ref('')
 const parsedPhone = computed(() => parsePhoneNumberFromString(ownerPhone.value, ownerCountry.value))
+const phoneValid = computed(() => !!parsedPhone.value?.isValid() && parsedPhone.value.country === ownerCountry.value)
 const phoneExample = computed(() => fakeNumber(getExampleNumber(ownerCountry.value, examples)?.formatNational() ?? ''))
 // "90 11 23 45" -> "90 00 00 00": the library's examples may be real numbers,
 // so only the first group (the prefix) is kept.
 const fakeNumber = (s: string) => s.replace(/(\s.*)/, rest => rest.replace(/\d/g, '0'))
 
-// West and Central African countries first, then every other country by name.
-const MAIN_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CI', 'SN', 'ML', 'NE', 'GN', 'GH', 'NG', 'CM']
+// The countries Pikro Cloud sells in.
+const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CI', 'SN']
+function lastWifiCountry(): CountryCode {
+  const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
+  return WIFI_COUNTRIES.includes(last) ? last : 'TG'
+}
 const countryName = (code: string) => new Intl.DisplayNames([locale.value], { type: 'region' }).of(code) ?? code
-const countries = computed(() => {
-  const named = (codes: CountryCode[]) => codes.map(code => ({ code, name: countryName(code) }))
-  return {
-    main: named(MAIN_COUNTRIES),
-    other: named(getCountries().filter(c => !MAIN_COUNTRIES.includes(c))).sort((a, b) => a.name.localeCompare(b.name, locale.value)),
+const countries = computed(() => WIFI_COUNTRIES.map(code => ({ code, name: countryName(code) })))
+
+// The operators the owner can be paid on, from Cloud, once the phone is valid.
+const operators = ref<CloudPayoutOperators['operators']>([])
+const payoutOperator = ref('')
+const operatorsError = ref('')
+watch(() => (phoneValid.value && canSetUp.value ? parsedPhone.value!.number : ''), async phone => {
+  operators.value = []
+  payoutOperator.value = ''
+  operatorsError.value = ''
+  if (!phone) return
+  try {
+    const found = await getCloudPayoutOperators(phone)
+    if (phone !== parsedPhone.value?.number) return
+    operators.value = found.operators
+    const saved = routerCloud.value?.link?.payoutOperator ?? ''
+    payoutOperator.value = [saved, found.suggested].find(code => found.operators.some(o => o.code === code)) ?? ''
+  } catch (e: any) {
+    operatorsError.value = errorText(e, t('settings.cloud.failed'))
   }
 })
 const selected = ref<string[]>([])
@@ -335,7 +363,7 @@ async function loadRouter() {
     const priced = routerCloud.value.plans.filter(p => p.price).map(p => p.profile)
     selected.value = link ? priced.filter(p => link.profiles.includes(p)) : priced
     const saved = link ? parsePhoneNumberFromString(link.ownerPhone) : undefined
-    ownerCountry.value = saved?.country ?? ownerCountry.value
+    if (saved?.country && WIFI_COUNTRIES.includes(saved.country)) ownerCountry.value = saved.country
     ownerPhone.value = saved ? saved.formatNational() : ''
   } catch (e: any) {
     routerError.value = errorText(e, t('settings.cloud.failed'))
@@ -390,7 +418,8 @@ async function connect() {
   connectError.value = ''
   result.value = null
   try {
-    result.value = await connectRouterToCloud(store.activeId, parsedPhone.value!.number, selected.value)
+    result.value = await connectRouterToCloud(store.activeId, parsedPhone.value!.number, selected.value, payoutOperator.value)
+    localStorage.setItem(WIFI_COUNTRY_KEY, ownerCountry.value)
     if (result.value.steps.every(s => s.ok)) {
       const kept = result.value
       await loadRouter()

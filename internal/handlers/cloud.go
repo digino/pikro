@@ -194,14 +194,35 @@ func GetRouterCloud(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]any{"status": status, "plans": plans, "currency": settings.Currency, "link": link})
 }
 
+// GetCloudPayoutOperators lists the operators an owner with the phone number
+// can be paid on, for the technician's choice.
+func GetCloudPayoutOperators(w http.ResponseWriter, r *http.Request) {
+	cfg, err := config.Load()
+	if err != nil {
+		jsonError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if !sessionView(cfg.Cloud).SignedIn {
+		jsonError(w, "sign in to Pikro Cloud first", http.StatusUnauthorized)
+		return
+	}
+	ops, err := cloud.New().PayoutOperators(r.Context(), cfg.Cloud.Token, r.URL.Query().Get("phone"))
+	if err != nil {
+		cloudError(w, err)
+		return
+	}
+	jsonOK(w, ops)
+}
+
 // PostRouterCloud connects the router to Cloud: automatic time, Let's Encrypt
 // root, registration, sync script + scheduler + walled garden, buy button on
 // the login page, first sync.
 // Stops at the first failed step; every step is reported.
 func PostRouterCloud(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		OwnerPhone string   `json:"ownerPhone"`
-		Profiles   []string `json:"profiles"`
+		OwnerPhone     string   `json:"ownerPhone"`
+		Profiles       []string `json:"profiles"`
+		PayoutOperator string   `json:"payoutOperator"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		jsonError(w, "invalid body", http.StatusBadRequest)
@@ -222,7 +243,7 @@ func PostRouterCloud(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, err.Error(), http.StatusBadGateway)
 		return
 	}
-	reg := cloud.Registration{OwnerPhone: body.OwnerPhone, Name: settings.HotspotName, LoginMode: settings.LoginPage.Mode()}
+	reg := cloud.Registration{OwnerPhone: body.OwnerPhone, Name: settings.HotspotName, LoginMode: settings.LoginPage.Mode(), PayoutOperator: body.PayoutOperator}
 	for _, o := range options {
 		if !slices.Contains(body.Profiles, o.Profile) {
 			continue
@@ -285,7 +306,7 @@ func PostRouterCloud(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Kept to pre-fill "Change plans"; the connect goes on if it can't be saved.
-	if err := config.SetCloudLink(r.PathValue("id"), &config.CloudLink{OwnerPhone: body.OwnerPhone, Profiles: body.Profiles}); err != nil {
+	if err := config.SetCloudLink(r.PathValue("id"), &config.CloudLink{OwnerPhone: body.OwnerPhone, Profiles: body.Profiles, PayoutOperator: body.PayoutOperator}); err != nil {
 		log.Printf("cloud: save link: %v", err)
 	}
 
