@@ -21,3 +21,7 @@ export const CURRENCIES: CurrencyOption[] = [
 ]
 
 export const KNOWN_CURRENCY_VALUES = ['', ...CURRENCIES.map(c => c.value)]
+
+export function currencySymbol(code: string): string {
+  return code === 'XOF' || code === 'XAF' ? 'F CFA' : code
+}

@@ -220,6 +220,7 @@ import {
 } from "@/api";
 import { friendlyError } from "@/utils/errors";
 import { inkIcon } from "@/utils/inkIcons";
+import { currencySymbol } from "@/utils/currencies";
 import AppDialog from "@/components/AppDialog.vue";
 import BandwidthChart from "@/components/BandwidthChart.vue";
 import AutoCleanupCard from "@/components/AutoCleanupCard.vue";
@@ -492,9 +493,11 @@ const hasSales = computed(
 
 const salesCurrency = computed(
   () =>
-    salesLedger.value.activations.find((e) => e.currency)?.currency ??
-    salesLedger.value.batches.find((e) => e.currency)?.currency ??
-    "",
+    currencySymbol(
+      salesLedger.value.activations.find((e) => e.currency)?.currency ??
+        salesLedger.value.batches.find((e) => e.currency)?.currency ??
+        "",
+    ),
 );
 
 // By-day breakdown for the current month, for the bar chart.
