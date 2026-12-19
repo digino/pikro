@@ -15,7 +15,7 @@ function mockApiPlugin(isMock: boolean): Plugin {
     resolveId(id, importer) {
       if (!isMock) return
       const resolved = importer ? path.resolve(path.dirname(importer), id) : id
-      if (resolved === realId || id.endsWith('api/real.ts') || id.endsWith('api/index.ts')) {
+      if (resolved === realId || resolved + '.ts' === realId || id.endsWith('api/real.ts') || id.endsWith('api/index.ts')) {
         return mockId
       }
     },

@@ -10,6 +10,7 @@ import type {
   PreflightResult, SetupResult, TeardownResult,
   DiscoveredDevice, SalesData, NewHotspotUsersBatch, BatchCreateResult,
 } from './types'
+import type { CloudSession, RouterCloud, CloudStep, CloudConnectResult, CloudPayoutOperators } from './real'
 
 const delay = (ms = 300) => new Promise(r => setTimeout(r, ms))
 
@@ -231,3 +232,60 @@ export const createHotspotUsersBatch = (id: string, b: NewHotspotUsersBatch) => 
   else mockSales.batches.push({ id: b.batchId, at: new Date().toISOString(), profile: b.profile, price: b.price, currency: b.currency, count: results.length })
   return ok(results)
 }
+
+// ── Pikro Cloud ──────────────────────────────────────────────────────────────
+// ?mockCloud=signedIn or ?mockCloud=connected opens the Cloud page in that state.
+const mockCloudStart = new URLSearchParams(location.search).get('mockCloud') ?? ''
+let cloudSession: CloudSession = mockCloudStart
+  ? { signedIn: true, email: 'kossi@example.com', name: 'Kossi Amegah', expiresAt: new Date(Date.now() + 30 * 86400e3).toISOString() }
+  : { signedIn: false }
+let cloudConnected = mockCloudStart === 'connected'
+const cloudLink = { ownerPhone: '+22897123456', profiles: ['Standard 1h', 'VIP 24h'], payoutOperator: 'FLOOZ' }
+
+export const getCloudSession = () => ok({ ...cloudSession })
+export const sendCloudCode = (_email: string) => ok(undefined)
+export const signInToCloud = (email: string, _code: string) => {
+  cloudSession = { signedIn: true, email, name: 'Kossi Amegah', expiresAt: new Date(Date.now() + 30 * 86400e3).toISOString() }
+  return ok({ ...cloudSession })
+}
+export const signOutOfCloud = () => { cloudSession = { signedIn: false }; return ok({ ...cloudSession }) }
+export const getRouterCloud = (_id: string): Promise<RouterCloud> => ok({
+  status: {
+    connected: cloudConnected, cloudRouterId: cloudConnected ? 'HGQ0A1B2C3' : '', poolVouchers: cloudConnected ? 48 : 0,
+    hardwareId: 'HGQ0A1B2C3', routerOsVersion: '7.16', hasHotspot: true,
+    buyUrl: cloudConnected ? 'https://cloud.getpikro.com/b/k7m4' : '', buyButton: 'present',
+  },
+  plans: [{ profile: 'Standard 1h', price: 100 }, { profile: 'Data 500MB', price: 500 }, { profile: 'VIP 24h', price: 1000 }],
+  currency: 'XOF',
+  link: cloudConnected ? cloudLink : null,
+})
+export const connectRouterToCloud = (_id: string, _ownerPhone: string, _profiles: string[], _payoutOperator: string): Promise<CloudConnectResult> => {
+  cloudConnected = true
+  return ok({ steps: [{ name: 'Register with Pikro Cloud', ok: true }, { name: 'First sync with Pikro Cloud', ok: true }], vouchers: 48, cloudRouterId: 'HGQ0A1B2C3' })
+}
+export const getCloudPayoutOperators = (_phone: string): Promise<CloudPayoutOperators> =>
+  ok({ operators: [{ code: 'FLOOZ', name: 'Flooz (Moov Africa)' }, { code: 'TMONEY', name: 'Mixx by Yas (T-Money)' }], suggested: 'FLOOZ' })
+export const addCloudBuyButton = (_id: string): Promise<CloudStep> => ok({ name: 'Add the buy button to the login page', ok: true })
+export const disconnectRouterFromCloud = (_id: string) => { cloudConnected = false; return ok({ cloudNotified: true }) }
+
+// ── Added since the mock was written: enough for every page to load ─────────
+export const getUpdateStatus = (_refresh = false) => ok({ current: 'dev-mock', latest: 'dev-mock', available: false })
+export const getSystemClock = (_id: string) => ok<Record<string, string>>({})
+export const getPollSnapshot = (_id: string) => ok({} as any)
+export const getSystemLogs = (_id: string) => ok<Record<string, string>[]>([])
+export const getDHCPLeases = (_id: string) => ok<Record<string, string>[]>([])
+export const getDHCPServers = (_id: string) => ok<Record<string, string>[]>([])
+export const checkExistingDHCP = (_id: string) => ok({} as any)
+export const listAddressPools = (_id: string) => ok<Record<string, string>[]>([])
+export const listHotspotHosts = (_id: string) => ok<Record<string, string>[]>([])
+export const getInterfaceTraffic = (_id: string, ..._rest: unknown[]) => ok({} as any)
+export const getWanIP = (_id: string) => ok({} as any)
+export const listHotspotUsersWithCloudCount = (_id: string) => ok({ users: [...users], cloudVouchers: 0 })
+export const getInternetCheck = (_id: string) => ok({} as any)
+export const switchToPublicDNS = (_id: string) => ok(undefined)
+export const getRouterClock = (_id: string) => ok({} as any)
+export const enableAutoTime = (_id: string) => ok(undefined)
+export const checkUpdates = (_id: string) => ok({} as any)
+export const rebootRouter = (_id: string) => ok(undefined)
+export const updateRouter = (_id: string, ..._rest: unknown[]) => ok(undefined)
+export const migrateFromMikhmon = (_id: string) => ok({} as any)
