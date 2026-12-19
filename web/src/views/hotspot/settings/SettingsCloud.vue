@@ -6,7 +6,7 @@
         <h2 class="type-display m-0 text-3xl">{{ t('settings.cloud.heading') }}</h2>
         <span class="chip bg-primary text-primary-fg">{{ t('settings.beta') }}</span>
       </div>
-      <p class="leading-relaxed text-text-secondary">{{ t('settings.cloud.intro') }}</p>
+      <p v-if="!pitching" class="leading-relaxed text-text-secondary">{{ t('settings.cloud.intro') }}</p>
 
       <div v-if="loadingRouter" class="flex justify-center py-6"><span class="spinner" /></div>
       <p v-else-if="routerError" role="alert" class="m-0 text-sm text-danger-text">{{ routerError }}</p>
@@ -19,6 +19,7 @@
             <span>{{ t('settings.cloud.connected', { n: routerCloud.status.poolVouchers }) }}</span>
           </div>
           <p class="m-0 text-xs text-text-muted">{{ t('settings.cloud.routerId', { id: routerCloud.status.cloudRouterId }) }}</p>
+          <p v-if="routerCloud.link" class="m-0 text-sm">{{ t('settings.cloud.owner', { phone: ownerPhoneShown }) }}</p>
 
           <div v-if="routerCloud.status.buyButton !== 'present'" role="status" class="flex flex-col gap-3 p-3.5 rounded-control border-2 border-ink bg-amber/10 text-sm">
             <div class="flex items-start gap-2.5">
@@ -56,6 +57,31 @@
           </div>
         </div>
 
+        <!-- Not signed in: what Cloud brings, told to the technician -->
+        <div v-else-if="pitching" class="flex flex-col gap-5.5">
+          <p class="m-0 text-[17px] leading-relaxed">{{ t('settings.cloud.pitch.lead') }}</p>
+          <ol class="m-0 p-0 list-none flex flex-col gap-4">
+            <li v-for="n in 3" :key="n" class="flex items-start gap-3.5">
+              <span class="type-display inline-flex items-center justify-center size-7.5 shrink-0 rounded-full bg-ink text-primary text-[15px]">{{ n }}</span>
+              <span>
+                <span class="block font-bold">{{ t(`settings.cloud.pitch.step${n}Title`) }}</span>
+                <span class="block mt-1 text-sm leading-relaxed text-text-secondary">{{ t(`settings.cloud.pitch.step${n}Body`) }}</span>
+              </span>
+            </li>
+          </ol>
+          <div class="flex flex-wrap gap-3">
+            <a :href="whatsapp('whatsappTechnician')" target="_blank" rel="noopener noreferrer" class="btn btn-primary min-h-12.5 text-[15px]">{{ t('settings.cloud.pitch.becomeTechnician') }}</a>
+            <a href="https://getpikro.com" target="_blank" rel="noopener noreferrer" class="btn">{{ t('settings.cloud.pitch.learnMore') }}</a>
+          </div>
+          <div class="flex flex-col gap-2 pt-4 border-t-2 border-dashed border-ink text-sm text-text-secondary">
+            <p class="m-0">
+              <b class="text-ink">{{ t('settings.cloud.pitch.ownerQuestion') }}</b>&#32;<a :href="whatsapp('whatsappOwner')" target="_blank" rel="noopener noreferrer" class="font-semibold underline">{{ t('settings.cloud.pitch.ownerLink') }}</a>&#32;{{ t('settings.cloud.pitch.ownerRest') }}
+            </p>
+            <p class="m-0">
+              {{ t('settings.cloud.pitch.countries') }}&#32;<a :href="whatsapp('whatsappNotify')" target="_blank" rel="noopener noreferrer" class="font-semibold underline">{{ t('settings.cloud.pitch.notify') }}</a>
+            </p>
+          </div>
+        </div>
         <!-- Setup form -->
         <form v-else class="flex flex-col gap-4" @submit.prevent="connect">
           <label class="flex flex-col gap-1">
@@ -290,7 +316,14 @@ async function signOut() {
   session.value = await signOutOfCloud()
 }
 
+const ownerPhoneShown = computed(() => {
+  const phone = routerCloud.value?.link?.ownerPhone ?? ''
+  return parsePhoneNumberFromString(phone)?.formatInternational() ?? phone
+})
 const canSetUp = computed(() => !!session.value?.signedIn && !session.value.revoked)
+// Nobody signed in and the router not on Cloud: the page tells what Cloud brings.
+const pitching = computed(() => !!session.value && !canSetUp.value && !routerCloud.value?.status.connected)
+const whatsapp = (key: string) => `https://wa.me/22892772197?text=${encodeURIComponent(t(`settings.cloud.pitch.${key}`))}`
 
 // This router
 const routerCloud = ref<RouterCloud | null>(null)
@@ -299,6 +332,12 @@ const routerError = ref('')
 const editing = ref(false)
 // The WiFi's country: its owner is paid, and its customers pay, with a number of this country.
 const WIFI_COUNTRY_KEY = 'pikro.cloud.wifiCountry'
+// The countries Pikro Cloud sells in.
+const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CI', 'SN']
+function lastWifiCountry(): CountryCode {
+  const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
+  return WIFI_COUNTRIES.includes(last) ? last : 'TG'
+}
 const ownerCountry = ref<CountryCode>(lastWifiCountry())
 // Typed without the country code, which comes from ownerCountry; a number
 // typed with its own +code is kept as typed.
@@ -310,12 +349,6 @@ const phoneExample = computed(() => fakeNumber(getExampleNumber(ownerCountry.val
 // so only the first group (the prefix) is kept.
 const fakeNumber = (s: string) => s.replace(/(\s.*)/, rest => rest.replace(/\d/g, '0'))
 
-// The countries Pikro Cloud sells in.
-const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CI', 'SN']
-function lastWifiCountry(): CountryCode {
-  const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
-  return WIFI_COUNTRIES.includes(last) ? last : 'TG'
-}
 const countryName = (code: string) => new Intl.DisplayNames([locale.value], { type: 'region' }).of(code) ?? code
 const countries = computed(() => WIFI_COUNTRIES.map(code => ({ code, name: countryName(code) })))
 

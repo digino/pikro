@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cloud</title>
+  <defs><filter id="cloud-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>
+  <g filter="url(#cloud-ink)">
+    <path d="M38 98h56a21 21 0 0 0 3-41.8A29 29 0 0 0 42 48a23 23 0 0 0-4 50z" fill="#111111"/>
+    <path d="M32 92h56a21 21 0 0 0 3-41.8A29 29 0 0 0 36 42a23 23 0 0 0-4 50z" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
+    <circle cx="90" cy="88" r="17" fill="#111111"/>
+    <circle cx="86" cy="84" r="17" fill="#FFBF00" stroke="#111111" stroke-width="3"/>
+    <path d="M81 76h10M81 76v16M81 84h8" stroke="#111111" stroke-width="3"/>
+    <path d="M46 66c2-6 8-10 14-10" stroke="#111111" stroke-width="2.25"/>
+    <path d="M22 26l-6-5M19 37h-8M104 22l6-5M108 33h8" stroke="#111111" stroke-width="3"/>
+  </g>
+</svg>

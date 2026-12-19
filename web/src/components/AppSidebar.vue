@@ -165,6 +165,7 @@ const navSections: NavSection[] = [
       { to: "/hotspot/reports", icon: "reports", label: "nav.reports" },
       { to: "/hotspot/logs", icon: "logs", label: "nav.logs" },
       { to: "/hotspot/settings", icon: "settings", label: "nav.settings" },
+      { to: "/hotspot/cloud", icon: "cloud", label: "nav.cloud" },
     ],
   },
   {
