@@ -134,6 +134,7 @@ func registerAPI(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/cloud/code", handlers.PostCloudCode)
 	mux.HandleFunc("POST /api/cloud/session", handlers.PostCloudSession)
 	mux.HandleFunc("DELETE /api/cloud/session", handlers.DeleteCloudSession)
+	mux.HandleFunc("GET /api/cloud/payout-operators", handlers.GetCloudPayoutOperators)
 	mux.HandleFunc("GET /api/routers/{id}/cloud", handlers.GetRouterCloud)
 	mux.HandleFunc("POST /api/routers/{id}/cloud", handlers.PostRouterCloud)
 	mux.HandleFunc("DELETE /api/routers/{id}/cloud", handlers.DeleteRouterCloud)

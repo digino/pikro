@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -75,6 +76,20 @@ type Registration struct {
 	// LoginMode is the login page's, "code" or "password": printed tickets
 	// follow it. "" leaves Cloud's as it is.
 	LoginMode string `json:"login_mode,omitempty"`
+	// PayoutOperator is the mobile money operator the owner is paid on, one of those PayoutOperators lists.
+	PayoutOperator string `json:"payout_operator,omitempty"`
+}
+
+type PayoutOperator struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// PayoutOperators are the operators an owner can be paid on for a phone
+// number; Suggested is Cloud's guess from the number, "" when unknown.
+type PayoutOperators struct {
+	Operators []PayoutOperator `json:"operators"`
+	Suggested string           `json:"suggested"`
 }
 
 type Registered struct {
@@ -155,6 +170,13 @@ func (c *Client) Me(ctx context.Context, token string) (*Person, error) {
 	var p Person
 	err := c.call(ctx, http.MethodGet, "/auth/me", token, nil, &p)
 	return &p, err
+}
+
+// PayoutOperators lists the operators an owner with this phone number can be paid on.
+func (c *Client) PayoutOperators(ctx context.Context, token, phone string) (*PayoutOperators, error) {
+	var res PayoutOperators
+	err := c.call(ctx, http.MethodGet, "/payout-operators?phone="+url.QueryEscape(phone), token, nil, &res)
+	return &res, err
 }
 
 // RegisterRouter registers (or re-registers) a router and returns the sync

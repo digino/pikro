@@ -111,6 +111,8 @@ type RouterProfile struct {
 type CloudLink struct {
 	OwnerPhone string   `json:"ownerPhone"`
 	Profiles   []string `json:"profiles"`
+	// PayoutOperator is the owner's payout operator code.
+	PayoutOperator string `json:"payoutOperator,omitempty"`
 }
 
 // SetCloudLink records a router's Cloud link; nil forgets it (disconnected).

@@ -325,7 +325,7 @@ export interface RouterCloud {
   plans: { profile: string; price: number }[]
   currency: string
   /** The owner's number and plans chosen at the last connect from this computer; null otherwise. */
-  link: { ownerPhone: string; profiles: string[] } | null
+  link: { ownerPhone: string; profiles: string[]; payoutOperator?: string } | null
 }
 
 export interface CloudStep { name: string; ok: boolean; error?: string; skipped?: boolean; warning?: string }
@@ -339,8 +339,17 @@ export interface CloudConnectResult {
 export const getRouterCloud = (id: string) =>
   api.get<RouterCloud>(`/routers/${id}/cloud`).then(r => r.data)
 
-export const connectRouterToCloud = (id: string, ownerPhone: string, profiles: string[]) =>
-  api.post<CloudConnectResult>(`/routers/${id}/cloud`, { ownerPhone, profiles }).then(r => r.data)
+export const connectRouterToCloud = (id: string, ownerPhone: string, profiles: string[], payoutOperator: string) =>
+  api.post<CloudConnectResult>(`/routers/${id}/cloud`, { ownerPhone, profiles, payoutOperator }).then(r => r.data)
+
+export interface CloudPayoutOperators {
+  operators: { code: string; name: string }[]
+  /** "" when Cloud can't tell from the number. */
+  suggested: string
+}
+
+export const getCloudPayoutOperators = (phone: string) =>
+  api.get<CloudPayoutOperators>('/cloud/payout-operators', { params: { phone } }).then(r => r.data)
 
 export const addCloudBuyButton = (id: string) =>
   api.post<CloudStep>(`/routers/${id}/cloud/button`).then(r => r.data)
