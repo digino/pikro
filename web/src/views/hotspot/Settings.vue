@@ -59,10 +59,6 @@
         :settings="settings"
         @saved="settings = $event"
       />
-      <SettingsCloud
-        v-else-if="tab === 'cloud'"
-        @open-login-page="tab = 'login'"
-      />
       <SettingsMigration v-else />
     </template>
   </PageLayout>
@@ -78,14 +74,13 @@ import PageLayout from "@/components/PageLayout.vue";
 import NoRouterSelected from "@/components/NoRouterSelected.vue";
 import SettingsLoginPage from "./settings/SettingsLoginPage.vue";
 import SettingsMigration from "./settings/SettingsMigration.vue";
-import SettingsCloud from "./settings/SettingsCloud.vue";
 
 const { t } = useI18n();
 const store = useRoutersStore();
 
 // Hotspot setup (settings/SettingsSetup.vue) is hidden for now: users report
 // setups that don't work as expected. Add 'setup' back here to show it again.
-const TABS = ["login", "migration", "cloud"] as const;
+const TABS = ["login", "migration"] as const;
 const tab = ref<(typeof TABS)[number]>("login");
 
 const loading = ref(false);

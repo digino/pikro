@@ -7,6 +7,7 @@ import HotspotUsers from '@/views/hotspot/Users.vue'
 import HotspotVouchers from '@/views/hotspot/Vouchers.vue'
 import HotspotProfiles from '@/views/hotspot/Profiles.vue'
 import HotspotSettings from '@/views/hotspot/Settings.vue'
+import HotspotCloud from '@/views/hotspot/Cloud.vue'
 import HotspotLogs from '@/views/hotspot/Logs.vue'
 import HotspotReports from '@/views/hotspot/Reports.vue'
 import NetworkLayout from '@/views/Network.vue'
@@ -41,6 +42,7 @@ export default createRouter({
         { path: 'vouchers', component: HotspotVouchers },
         { path: 'profiles', component: HotspotProfiles },
         { path: 'settings', component: HotspotSettings },
+        { path: 'cloud',    component: HotspotCloud },
         { path: 'logs',     component: HotspotLogs },
         { path: 'reports',  component: HotspotReports },
       ],

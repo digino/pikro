@@ -9,6 +9,7 @@
     "vouchers": "Tickets",
     "reports": "Rapports",
     "settings": "Paramètres",
+    "cloud": "Cloud",
     "logs": "Journaux",
     "network": "Réseau",
     "monitor": "Surveillance",
@@ -467,7 +468,6 @@
     "tabs": {
       "login": "Page de connexion",
       "setup": "Configuration du hotspot",
-      "cloud": "Pikro Cloud",
       "migration": "Migration"
     },
     "beta": "Bêta",
@@ -575,6 +575,7 @@
       "intro": "Permettez aux clients d'acheter des tickets par mobile money depuis la page de connexion du hotspot. Seuls les techniciens certifiés peuvent connecter un routeur.",
       "connected": "Connecté à Pikro Cloud — {n} tickets prêts sur le routeur",
       "routerId": "Identifiant Cloud du routeur : {id}",
+      "owner": "Propriétaire : {phone}",
       "buyLink": "Lien d'achat pour les clients",
       "buyLinkHint": "Les clients connectés au WiFi peuvent ouvrir ce lien avant de se connecter pour acheter un ticket. Imprimez l'affiche et mettez-la au mur.",
       "copy": "Copier",
@@ -606,7 +607,7 @@
       "sessionUntil": "Technicien certifié — session jusqu'au {date}",
       "revoked": "Votre certification n'est plus active. Contactez Pikro.",
       "signOut": "Se déconnecter",
-      "signInTitle": "Connexion technicien certifié",
+      "signInTitle": "Déjà certifié ? Connectez-vous",
       "signInBody": "Nous vous envoyons un code à 6 chiffres par e-mail.",
       "email": "Votre e-mail",
       "code": "Code",
@@ -627,6 +628,25 @@
         "buyButton": "Ajouter le bouton d'achat à la page de connexion",
         "firstSync": "Première synchronisation avec Pikro Cloud",
         "cleanup": "Activer le nettoyage des tickets utilisés"
+      },
+      "pitch": {
+        "lead": "Les clients de vos WiFi zones achètent leur ticket par mobile money, depuis la page de connexion, même la nuit. Vous installez Pikro Cloud, et vous êtes payé sur leurs ventes.",
+        "step1Title": "Devenez technicien certifié",
+        "step1Body": "C'est gratuit. Écrivez-nous sur WhatsApp : nous vous ouvrons un compte.",
+        "step2Title": "Installez Pikro Cloud chez vos clients",
+        "step2Body": "Depuis cette page, en quelques minutes par routeur MikroTik. L'installation est gratuite pour le propriétaire.",
+        "step3Title": "Touchez 2 % de leurs ventes en ligne",
+        "step3Body": "Pendant 12 mois, chaque mois sur votre numéro. Le propriétaire est payé chaque semaine ; Pikro garde 10 %, frais mobile money compris, sans abonnement.",
+        "becomeTechnician": "Devenir technicien certifié",
+        "learnMore": "En savoir plus",
+        "ownerQuestion": "C'est votre WiFi ?",
+        "ownerLink": "Demandez l'installation",
+        "ownerRest": ": un technicien certifié vient la faire, gratuitement.",
+        "countries": "Disponible au Togo, au Bénin, au Burkina Faso, au Cameroun, en Côte d'Ivoire et au Sénégal.",
+        "notify": "Pas encore chez vous ? Être prévenu",
+        "whatsappTechnician": "Bonjour, je suis technicien et je veux proposer Pikro Cloud à mes clients.",
+        "whatsappOwner": "Bonjour, je veux installer Pikro Cloud sur mon hotspot.",
+        "whatsappNotify": "Bonjour, prévenez-moi quand Pikro Cloud arrivera dans mon pays."
       }
     },
     "setup": {

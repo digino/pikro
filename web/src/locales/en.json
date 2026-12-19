@@ -9,6 +9,7 @@
     "vouchers": "Vouchers",
     "reports": "Reports",
     "settings": "Settings",
+    "cloud": "Cloud",
     "logs": "Logs",
     "network": "Network",
     "monitor": "Monitor",
@@ -467,7 +468,6 @@
     "tabs": {
       "login": "Login page",
       "setup": "Hotspot setup",
-      "cloud": "Pikro Cloud",
       "migration": "Migration"
     },
     "beta": "Beta",
@@ -575,6 +575,7 @@
       "intro": "Let customers buy vouchers with mobile money from the hotspot login page. Only certified technicians can connect a router.",
       "connected": "Connected to Pikro Cloud — {n} vouchers ready on the router",
       "routerId": "Cloud router id: {id}",
+      "owner": "Owner: {phone}",
       "buyLink": "Buy link for customers",
       "buyLinkHint": "Guests on the WiFi can open this link before logging in to buy a voucher. Print the card and put it on the wall.",
       "copy": "Copy",
@@ -606,7 +607,7 @@
       "sessionUntil": "Certified technician — session until {date}",
       "revoked": "Your certification is no longer active. Contact Pikro.",
       "signOut": "Sign out",
-      "signInTitle": "Sign in as a certified technician",
+      "signInTitle": "Already certified? Sign in",
       "signInBody": "We email a 6-digit code to you.",
       "email": "Your email",
       "code": "Code",
@@ -627,6 +628,25 @@
         "buyButton": "Add the buy button to the login page",
         "firstSync": "First sync with Pikro Cloud",
         "cleanup": "Turn on the cleanup of used tickets"
+      },
+      "pitch": {
+        "lead": "Your clients' WiFi zones sell their tickets by mobile money, from the login page, even at night. You install Pikro Cloud, and you earn from their sales.",
+        "step1Title": "Become a certified technician",
+        "step1Body": "It's free. Message us on WhatsApp and we'll open your account.",
+        "step2Title": "Install Pikro Cloud for your clients",
+        "step2Body": "From this page, in a few minutes per MikroTik router. Installation is free for the owner.",
+        "step3Title": "Earn 2% of their online sales",
+        "step3Body": "For 12 months, paid monthly to your phone. The owner is paid weekly; Pikro keeps 10%, mobile money fees included, with no subscription.",
+        "becomeTechnician": "Become a certified technician",
+        "learnMore": "Learn more",
+        "ownerQuestion": "Is this your WiFi?",
+        "ownerLink": "Ask for installation",
+        "ownerRest": ": a certified technician sets it up, for free.",
+        "countries": "Available in Togo, Benin, Burkina Faso, Cameroon, Côte d'Ivoire and Senegal.",
+        "notify": "Not in your country yet? Get notified",
+        "whatsappTechnician": "Hello, I'm a technician and I want to offer Pikro Cloud to my clients.",
+        "whatsappOwner": "Hello, I want Pikro Cloud installed on my hotspot.",
+        "whatsappNotify": "Hello, please let me know when Pikro Cloud comes to my country."
       }
     },
     "setup": {
