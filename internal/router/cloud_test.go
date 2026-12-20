@@ -93,7 +93,7 @@ func TestWithCloudBuyButton(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := withCloudBuyButton(tt.html, tt.cloudURL, "abc-1")
 			// The plain link that the buttons script, from Cloud, styles.
-			for _, part := range []string{`<a id="pikro-buy" href="` + buy + `">Acheter avec mobile money</a>`, `<script src="https://cloud.test/buttons.js" async></script>`} {
+			for _, part := range []string{`<a id="pikro-buy" href="` + buy + `">Acheter ticket par mobile money</a>`, `<script src="https://cloud.test/buttons.js" async></script>`} {
 				if has := strings.Contains(got, part); has != tt.wantButton {
 					t.Errorf("%s present = %v, want %v:\n%s", part, has, tt.wantButton, got)
 				}
