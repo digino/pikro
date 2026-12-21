@@ -646,7 +646,8 @@
         "notify": "Not in your country yet? Get notified",
         "whatsappTechnician": "Hello, I'm a technician and I want to offer Pikro Cloud to my clients.",
         "whatsappOwner": "Hello, I want Pikro Cloud installed on my hotspot.",
-        "whatsappNotify": "Hello, please let me know when Pikro Cloud comes to my country."
+        "notifySubject": "Pikro Cloud in my country",
+        "notifyBody": "Hello, please let me know when Pikro Cloud comes to my country: "
       }
     },
     "setup": {

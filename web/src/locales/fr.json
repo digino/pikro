@@ -646,7 +646,8 @@
         "notify": "Pas encore chez vous ? Être prévenu",
         "whatsappTechnician": "Bonjour, je suis technicien et je veux proposer Pikro Cloud à mes clients.",
         "whatsappOwner": "Bonjour, je veux installer Pikro Cloud sur mon hotspot.",
-        "whatsappNotify": "Bonjour, prévenez-moi quand Pikro Cloud arrivera dans mon pays."
+        "notifySubject": "Pikro Cloud dans mon pays",
+        "notifyBody": "Bonjour, prévenez-moi quand Pikro Cloud arrivera dans mon pays : "
       }
     },
     "setup": {
