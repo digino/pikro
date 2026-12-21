@@ -333,7 +333,7 @@ const editing = ref(false)
 // The WiFi's country: its owner is paid, and its customers pay, with a number of this country.
 const WIFI_COUNTRY_KEY = 'pikro.cloud.wifiCountry'
 // The countries Pikro Cloud sells in.
-const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'BF', 'CM', 'CG', 'CI', 'GA', 'SN']
+const WIFI_COUNTRIES: CountryCode[] = ['TG', 'BJ', 'CM', 'CG', 'CI', 'GA', 'SN']
 function lastWifiCountry(): CountryCode {
   const last = localStorage.getItem(WIFI_COUNTRY_KEY) as CountryCode
   return WIFI_COUNTRIES.includes(last) ? last : 'TG'
