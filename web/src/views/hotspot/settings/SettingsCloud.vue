@@ -78,7 +78,7 @@
               <b class="text-ink">{{ t('settings.cloud.pitch.ownerQuestion') }}</b>&#32;<a :href="whatsapp('whatsappOwner')" target="_blank" rel="noopener noreferrer" class="font-semibold underline">{{ t('settings.cloud.pitch.ownerLink') }}</a>&#32;{{ t('settings.cloud.pitch.ownerRest') }}
             </p>
             <p class="m-0">
-              {{ t('settings.cloud.pitch.countries') }}&#32;<a :href="whatsapp('whatsappNotify')" target="_blank" rel="noopener noreferrer" class="font-semibold underline">{{ t('settings.cloud.pitch.notify') }}</a>
+              {{ t('settings.cloud.pitch.countries') }}&#32;<a :href="notifyEmail" class="font-semibold underline">{{ t('settings.cloud.pitch.notify') }}</a>
             </p>
           </div>
         </div>
@@ -324,6 +324,7 @@ const canSetUp = computed(() => !!session.value?.signedIn && !session.value.revo
 // Nobody signed in and the router not on Cloud: the page tells what Cloud brings.
 const pitching = computed(() => !!session.value && !canSetUp.value && !routerCloud.value?.status.connected)
 const whatsapp = (key: string) => `https://wa.me/22892772197?text=${encodeURIComponent(t(`settings.cloud.pitch.${key}`))}`
+const notifyEmail = computed(() => `mailto:gsotongbe@gmail.com?subject=${encodeURIComponent(t('settings.cloud.pitch.notifySubject'))}&body=${encodeURIComponent(t('settings.cloud.pitch.notifyBody'))}`)
 
 // This router
 const routerCloud = ref<RouterCloud | null>(null)
