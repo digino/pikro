@@ -78,6 +78,26 @@ func (c *Client) UploadLoginPage(profileName string, content LoginPageContent) e
 	}
 	defer conn.Close()
 
+	// The profile first, so a hotspot the page can't be attached to is
+	// reported before any file on the router changes.
+	var servers, profiles []map[string]string
+	if r, err := conn.Run("/ip/hotspot/print"); err == nil {
+		for _, s := range r.Re {
+			servers = append(servers, s.Map)
+		}
+	}
+	r, err := conn.Run("/ip/hotspot/profile/print")
+	if err != nil {
+		return err
+	}
+	for _, s := range r.Re {
+		profiles = append(profiles, s.Map)
+	}
+	profileID, err := uploadProfileID(profileName, servers, profiles)
+	if err != nil {
+		return err
+	}
+
 	// A page uploaded over a connected router keeps its buy button.
 	if content.Login != "" {
 		routerID := cloudRouterID(firstMap(conn, "/system/script/print", "?name="+cloudScriptName)["source"])
@@ -137,34 +157,35 @@ func (c *Client) UploadLoginPage(profileName string, content LoginPageContent) e
 		}
 	}
 
-	if profileName == "" {
-		hsReply, hsErr := conn.RunArgs([]string{"/ip/hotspot/print"})
-		if hsErr == nil && len(hsReply.Re) > 0 {
-			profileName = hsReply.Re[0].Map["profile"]
-		}
-		if profileName == "" {
-			profileName = "default" // RouterOS default profile name
-		}
-	}
-	// numbers= expects a positional index into the last /print result, not a
-	// name — resolve the profile's .id explicitly rather than passing the
-	// name string as numbers= (which RouterOS rejects with "no such item").
-	profReply, err := conn.RunArgs([]string{
-		"/ip/hotspot/profile/print",
-		"?name=" + profileName,
-	})
-	if err != nil {
-		return err
-	}
-	if len(profReply.Re) == 0 {
-		return fmt.Errorf("hotspot profile %q not found", profileName)
-	}
 	_, err = conn.RunArgs([]string{
 		"/ip/hotspot/profile/set",
-		"=.id=" + profReply.Re[0].Map[".id"],
+		"=.id=" + profileID,
 		"=html-directory=hotspot",
 	})
 	return err
+}
+
+// uploadProfileID is the .id of the hotspot server profile the page goes to:
+// profileName when given (the setup's), else the first hotspot server's, else
+// RouterOS's own "default". A server whose profile was deleted shows it as a
+// bare id ("*2"); that gets a message saying how to fix it in WinBox.
+func uploadProfileID(profileName string, servers, profiles []map[string]string) (string, error) {
+	server := ""
+	if profileName == "" && len(servers) > 0 {
+		profileName, server = servers[0]["profile"], servers[0]["name"]
+	}
+	if profileName == "" {
+		profileName = "default"
+	}
+	for _, p := range profiles {
+		if p["name"] == profileName {
+			return p[".id"], nil
+		}
+	}
+	if server != "" && strings.HasPrefix(profileName, "*") {
+		return "", fmt.Errorf("hotspot server %q uses a server profile that was deleted: in WinBox, open IP › Hotspot › Servers, choose a HotSpot Server Profile for %q, then upload again", server, server)
+	}
+	return "", fmt.Errorf("hotspot profile %q not found", profileName)
 }
 
 // GetLoginPageHTML reads back the contents of hotspot/login.html as currently

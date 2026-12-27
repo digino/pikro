@@ -58,3 +58,38 @@ func TestCheckPageSizes(t *testing.T) {
 		})
 	}
 }
+
+func TestUploadProfileID(t *testing.T) {
+	profiles := []map[string]string{
+		{".id": "*0", "name": "default"},
+		{".id": "*1", "name": "hsprof1"},
+	}
+	tests := []struct {
+		name      string
+		requested string
+		servers   []map[string]string
+		wantID    string
+		wantErr   string
+	}{
+		{"the first server's profile", "", []map[string]string{{"name": "hotspot1", "profile": "hsprof1"}}, "*1", ""},
+		{"no hotspot server: RouterOS's default profile", "", nil, "*0", ""},
+		{"profile asked for by the setup", "hsprof1", nil, "*1", ""},
+		{"server on a deleted profile", "", []map[string]string{{"name": "hotspot1", "profile": "*2"}},
+			"", `hotspot server "hotspot1" uses a server profile that was deleted`},
+		{"asked-for profile missing", "pikro-profile", nil, "", `hotspot profile "pikro-profile" not found`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id, err := uploadProfileID(tt.requested, tt.servers, profiles)
+			if tt.wantErr == "" {
+				if err != nil || id != tt.wantID {
+					t.Errorf("got %q, %v; want %q", id, err, tt.wantID)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("err = %v, want it to contain %q", err, tt.wantErr)
+			}
+		})
+	}
+}
