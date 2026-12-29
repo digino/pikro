@@ -134,7 +134,7 @@ func (c *Client) MigrateFromMikhmon() (*MigrationResult, error) {
 		return result, fmt.Errorf("removing Mikhmon scheduler/script leftovers: %w", err)
 	}
 
-	if err := c.InstallCleanupScheduler("7d"); err == nil {
+	if err := c.InstallCleanupScheduler(defaultCleanupInterval); err == nil {
 		result.CleanupInstalled = true
 	}
 
