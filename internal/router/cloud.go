@@ -238,8 +238,10 @@ func (c *Client) CloudInstall(script, cloudHost string) SetupStepResult {
 			return fail(err)
 		}
 	}
-	if err := removeAll(conn, "/ip/hotspot/walled-garden", "?comment="+CloudComment); err != nil {
-		return fail(err)
+	for _, path := range []string{"/ip/hotspot/walled-garden", "/ip/hotspot/walled-garden/ip"} {
+		if err := removeAll(conn, path, "?comment="+CloudComment); err != nil {
+			return fail(err)
+		}
 	}
 	steps := [][]string{
 		{"/system/script/add", "=name=" + cloudScriptName, "=source=" + script,
@@ -249,7 +251,10 @@ func (c *Client) CloudInstall(script, cloudHost string) SetupStepResult {
 			"=on-event=/system script run " + cloudScriptName,
 			"=comment=Pikro Cloud voucher sync every 10 minutes (by Pikro)"},
 		// The buy page lives on Cloud: guests open it before they have a voucher.
+		// This entry lets them through over http; the next one over https,
+		// which the buy page and the login page's buttons.js use.
 		{"/ip/hotspot/walled-garden/add", "=dst-host=" + cloudHost, "=comment=" + CloudComment},
+		{"/ip/hotspot/walled-garden/ip/add", "=dst-host=" + cloudHost, "=action=accept", "=comment=" + CloudComment},
 	}
 	for _, args := range steps {
 		if _, err := conn.RunArgs(args); err != nil {
@@ -499,6 +504,7 @@ func (c *Client) CloudRemove() error {
 		{"/system/scheduler", "?name=" + cloudScriptName},
 		{"/system/script", "?name=" + cloudScriptName},
 		{"/ip/hotspot/walled-garden", "?comment=" + CloudComment},
+		{"/ip/hotspot/walled-garden/ip", "?comment=" + CloudComment},
 		{"/ip/hotspot/user", "?comment=" + CloudComment},
 		{"/file", "?name=" + cloudScriptName + ".txt"},
 	} {
